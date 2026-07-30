@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Qualquer visitante pode LER o documento de config (título, texto
+    // do botão, link) para o site público funcionar.
+    // Só o dono autenticado pode ESCREVER.
+    match /config/site {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == "2SHNJEkZdGVs8E9iLK3vFjQi6pS2";
+    }
+
+    // Bloqueia tudo o mais por padrão.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
