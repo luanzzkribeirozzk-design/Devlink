@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
@@ -31,6 +32,23 @@ export default function Home() {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [status, setStatus] = useState("loading"); // loading | ready | empty
   const [downloading, setDownloading] = useState(false);
+  const navigate = useNavigate();
+  const tapCount = useRef(0);
+  const tapTimer = useRef(null);
+
+  function handleSecretTap() {
+    tapCount.current += 1;
+
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = setTimeout(() => {
+      tapCount.current = 0;
+    }, 1500);
+
+    if (tapCount.current >= 5) {
+      tapCount.current = 0;
+      navigate("/login");
+    }
+  }
 
   useEffect(() => {
     const ref = doc(db, "config", "site");
@@ -98,7 +116,10 @@ export default function Home() {
         )}
       </div>
 
-      <footer className="absolute bottom-6 text-[10px] tracking-[0.3em] text-neon-dim/70 font-display uppercase">
+      <footer
+        onClick={handleSecretTap}
+        className="absolute bottom-6 text-[10px] tracking-[0.3em] text-neon-dim/70 font-display uppercase cursor-default select-none"
+      >
         Dev Will
       </footer>
     </main>
